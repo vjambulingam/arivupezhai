@@ -5,8 +5,8 @@ catalog_id: AP104
 language: ta
 title: வளையாபதி
 title_en: Valayapathi
-author: ஆசிரியர் பெயர் அறியப்படவில்லை (பொ. வே. சோமசுந்தரனார் உரையுடன்)
-author_en: Unknown (Commentary by Po. Ve. Somasundaranar)
+author: ஆசிரியர் பெயர் அறியப்படவில்லை & பொ. வே. சோமசுந்தரனார்
+author_en: Unknown & Po. Ve. Somasundaranar
 genre: ஐம்பெருங் காப்பியம்
 genre_en: Epic Literature
 tags: ["காப்பியங்கள்", "ஐம்பெருங் காப்பியம்", "வளையாபதி", "பொ. வே. சோமசுந்தரனார்", "சமணம்", "சங்க மருவிய காலம்"]

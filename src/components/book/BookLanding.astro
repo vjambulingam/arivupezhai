@@ -5,7 +5,6 @@ import Layout from '../../layouts/Layout.astro';
 import type { Book } from '../../utils/books';
 import { getUrl } from '../../utils/url.js';
 import { chapterUrl } from '../../utils/reader.js';
-import { exportFonts } from '../../utils/export-fonts.js';
 
 interface Props { book: Book }
 const { book } = Astro.props;
@@ -23,21 +22,6 @@ function fileExists(link: string | null): boolean {
 
 const showPdf = fileExists(book.pdf);
 const showEpub = fileExists(book.epub);
-
-const generatedDir = process.env.BOOK_EXPORT_DIR || 'public/downloads/generated';
-const releaseBase = process.env.BOOK_EXPORT_RELEASE_BASE;
-const releasePrefix = process.env.BOOK_EXPORT_RELEASE_PREFIX;
-function generatedDownload(filename: string, format: 'pdf' | 'epub') {
-  if (!fs.existsSync(path.join(generatedDir, filename))) return undefined;
-  return releaseBase && releasePrefix
-    ? `${releaseBase}/${releasePrefix}-${format}/${filename}`
-    : getUrl(`downloads/generated/${filename}`);
-}
-const generatedEditions = exportFonts.map((font) => {
-  const stem = `${book.slug}-${font.id}`;
-  return { ...font, pdf: generatedDownload(`${stem}.pdf`, 'pdf'), epub: generatedDownload(`${stem}.epub`, 'epub') };
-}).filter(({ pdf, epub }) => pdf || epub);
-const defaultEdition = generatedEditions[0];
 
 const groups = [...new Set(book.sections.flatMap((section) =>
   section.ancestors.map((_, index) => section.ancestors.slice(0, index + 1).join(' / '))
@@ -90,22 +74,6 @@ function formatInfo(text: string): string {
         {showPdf && book.pdf && <a href={book.pdf.startsWith('/') ? getUrl(book.pdf) : book.pdf} class="px-4 py-3 rounded-xl bg-[var(--bg-muted)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium border border-[var(--border-subtle)] transition-colors">PDF</a>}
         {showEpub && book.epub && <a href={book.epub.startsWith('/') ? getUrl(book.epub) : book.epub} class="px-4 py-3 rounded-xl bg-[var(--bg-muted)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-main)] font-medium border border-[var(--border-subtle)] transition-colors">EPUB</a>}
       </div>
-
-      {generatedEditions.length > 0 && (
-        <section class="mt-8 border-t border-[var(--border-subtle)] pt-6" aria-labelledby="book-export-heading">
-          <h2 id="book-export-heading" class="font-tamil-serif text-xl font-bold">நூலைப் பதிவிறக்க</h2>
-          <div class="mt-3 flex flex-wrap items-end gap-3 text-sm">
-            <label class="flex flex-col gap-1.5">
-              <span>எழுத்துரு</span>
-              <select id="export-font-select" class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-2.5">
-                {generatedEditions.map(({ id, name, pdf, epub }) => <option value={id} data-pdf={pdf} data-epub={epub}>{name}</option>)}
-              </select>
-            </label>
-            <a id="download-generated-pdf" href={defaultEdition?.pdf} hidden={!defaultEdition?.pdf} download class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-4 py-2.5 font-semibold">PDF பதிவிறக்க</a>
-            <a id="download-generated-epub" href={defaultEdition?.epub} hidden={!defaultEdition?.epub} download class="rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 font-semibold text-[var(--accent-contrast)]">EPUB பதிவிறக்க</a>
-          </div>
-        </section>
-      )}
 
       <!-- Book Info (Contributors / Attribution) -->
       {book.contributors && (
@@ -170,21 +138,6 @@ function formatInfo(text: string): string {
 </Layout>
 
 <script>
-  const fontSelect = document.querySelector<HTMLSelectElement>('#export-font-select');
-  const pdfLink = document.querySelector<HTMLAnchorElement>('#download-generated-pdf');
-  const epubLink = document.querySelector<HTMLAnchorElement>('#download-generated-epub');
-  function updateDownloadLinks() {
-    const edition = fontSelect?.selectedOptions[0];
-    for (const [link, url] of [[pdfLink, edition?.dataset.pdf], [epubLink, edition?.dataset.epub]] as const) {
-      if (!link) continue;
-      link.hidden = !url;
-      if (url) link.href = url;
-      else link.removeAttribute('href');
-    }
-  }
-  fontSelect?.addEventListener('change', updateDownloadLinks);
-  updateDownloadLinks();
-
   const search = document.querySelector<HTMLInputElement>('#section-filter-input');
   const cards = document.querySelectorAll<HTMLElement>('.section-card');
   const filters = document.querySelectorAll<HTMLButtonElement>('.section-filter');

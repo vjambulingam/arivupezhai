@@ -1,11 +1,11 @@
 ---
 id: AP103
-slug: civaka-cintamani
+slug: seevaka-sinthamani
 catalog_id: AP103
 language: ta
 title: சீவக சிந்தாமணி
-title_en: Civaka Cintamani
-author: திருத்தக்க தேவர் (பொ. வே. சோமசுந்தரனார் உரையுடன்)
+title_en: Seevaka Sinthamani
+author: திருத்தக்க தேவர் & பொ. வே. சோமசுந்தரனார்
 author_en: Thiruthakka Devar & Po. Ve. Somasundaranar
 genre: ஐம்பெருங் காப்பியம்
 genre_en: Epic Literature
@@ -14,8 +14,8 @@ period: "கி.பி. 10-ஆம் நூற்றாண்டு"
 description: தமிழின் தலைசிறந்த ஐம்பெருங் காப்பியங்களில் மூன்றாவதான சீவக சிந்தாமணி. திருத்தக்க தேவர் இயற்றிய இந்நூல், சீவகன் என்னும் ஒப்பற்ற தலைவனின் பிறப்பு, கல்வி, வீரம், கலைத்திறன், பல்வேறு நாடுகளின் இளவரசியரை மணந்த திருமணங்கள், இழந்த நாட்டைக் கட்டியங்காரனிடமிருந்து மீட்டெடுத்தல், இறுதியில் உலக நிலையாமையை உணர்ந்து துறவு பூண்டு வீடுபேறு அடைதல் ஆகிய முழுமையான வாழ்வியலை 13 இலம்பகங்களில் 3,145 பாடல்களால் பொ. வே. சோமசுந்தரனார் அவர்களின் அரிய விளக்கவுரையுடன் அழகுற விவரிக்கிறது.
 featured_quote: மூவா முதலா உலகம் ஒரு மூன்றும் ஏத்தத் தாவாத இன்பம் தலை ஆயது தன்னின் எய்தி ஓவாது நின்ற குணத்து ஒள் நிதிச் செல்வன் என்ப தேவாதி தேவன் அவன் சேவடி சேர்தும் அன்றே.
 contributors: "Source: Project Madurai (PM0664, PM0670, PM0672); Tamil Virtual Academy soft copy; HTML & PDF versions: Dr. K. Kalyanasundaram, Lausanne, Switzerland; Commentary: Po. Ve. Somasundaranar; Project Madurai team - https://www.projectmadurai.org"
-pdf: /downloads/civaka-cintamani.pdf
-epub: /downloads/civaka-cintamani.epub
+pdf: /downloads/seevaka-sinthamani.pdf
+epub: /downloads/seevaka-sinthamani.epub
 aliases: ["சீவக சிந்தாமணி", "சீவகசிந்தாமணி", "திருத்தக்க தேவர்", "பொ. வே. சோமசுந்தரனார்", "திருத்தக்க தேவர் சோமசுந்தரனார் உரையுடன்", "Civaka Cintamani", "Seevaga Sinthamani", "Jivaka Chintamani", "Thiruthakka Devar", "Somasundaranar"]
 ---
 

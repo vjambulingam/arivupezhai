@@ -1,10 +1,10 @@
 ---
 id: AP106
-slug: devaram-thirunavukkarasar
+slug: thevaram
 catalog_id: AP106
 language: ta
-title: தேவாரம் - திருநாவுக்கரசர்
-title_en: Devaram - Thirunavukkarasar
+title: தேவாரம்
+title_en: Devaram
 author: திருநாவுக்கரசர் (அப்பர்)
 author_en: Thirunavukkarasar (Appar)
 genre: பன்னிரு திருமுறை
@@ -14,8 +14,8 @@ period: "கி.பி. 7-ஆம் நூற்றாண்டு"
 description: சைவத் திருமுறைகளில் 4, 5, 6-ஆம் திருமுறைகளாகத் திகழும் திருநாவுக்கரசு சுவாமிகள் (அப்பர்) அருளிச்செய்த தேவாரத் திருப்பதிகங்களின் முழுமையான தொகுப்பு. நான்காம் திருமுறை (114 பதிகங்கள், 1070 பாடல்கள்), ஐந்தாம் திருமுறை (100 பதிகங்கள், 1016 பாடல்கள் - திருக்குறுந்தொகை), ஆறாம் திருமுறை (99 பதிகங்கள், 981 பாடல்கள் - திருத்தாண்டகம்) என மொத்தம் 313 பதிகங்களும் 3,067 பாடல்களும் பண், தலம், பாடல் எண்களுடன் முழுமையாகத் தொகுக்கப்பட்டுள்ளன.
 featured_quote: கூற்றாயின வாறு விலக்ககிலீர் கொடுமை பலசெய்தன நானறியேன் ஏற்றாயடிக் கேஇர வும்பகலும் பிரியாது வணங்குவன் எப்பொழுதும் தோற்றாதென் வயிற்றின் அகம்படியே குடரோடு துடக்கி முடக்கியிட ஆற்றேன்அடி யேன்அதி கைக்கெடில வீரட்டானத் துறை அம்மானே.
 contributors: "Source: Project Madurai (PM0181, PM0182, PM0186, PM0188, PM0192, PM0196); Etext preparation: Dr. Thomas Malten and Colleagues (Institute of Indology and Tamil Studies, Univ of Koeln), Dr. K. Kalyanasundaram; Project Madurai team - https://www.projectmadurai.org"
-pdf: /downloads/devaram-thirunavukkarasar.pdf
-epub: /downloads/devaram-thirunavukkarasar.epub
+pdf: /downloads/thevaram.pdf
+epub: /downloads/thevaram.epub
 aliases: ["தேவாரம்", "திருநாவுக்கரசர் தேவாரம்", "அப்பர் தேவாரம்", "நாவுக்கரசர் தேவாரம்", "நான்காம் திருமுறை", "ஐந்தாம் திருமுறை", "ஆறாம் திருமுறை", "Devaram", "Thevaram", "Thirunavukkarasar", "Appar"]
 ---
 

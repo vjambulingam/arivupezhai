@@ -5,7 +5,7 @@ catalog_id: AP105
 language: ta
 title: குண்டலகேசி
 title_en: Kundalakesi
-author: நாதகுத்தனார் (பொ. வே. சோமசுந்தரனார் விளக்கவுரையுடன்)
+author: நாதகுத்தனார் & பொ. வே. சோமசுந்தரனார்
 author_en: Nagaguthanaar & Po. Ve. Somasundaranar
 genre: ஐம்பெருங் காப்பியம்
 genre_en: Epic Literature

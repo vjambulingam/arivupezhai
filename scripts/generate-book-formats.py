@@ -19,14 +19,12 @@ Examples:
 import argparse
 import base64
 import glob
-import html
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import textwrap
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -54,24 +52,27 @@ EXPORT_FONTS = {
     "tst-tamil": ("TSTTamil.otf", None, "TSTTamil-OFL.txt"),
     "noto-sans": ("NotoSansTamil-Regular.ttf", "NotoSansTamil-Bold.ttf", "NotoTamil-OFL.txt"),
 }
-DEFAULT_EXPORT_FONT = ("NotoSerifTamil-Regular.ttf", "NotoSerifTamil-Bold.ttf", "NotoTamil-OFL.txt")
+DEFAULT_FONT_ID = "noto-sans"
+DEFAULT_EXPORT_FONT = EXPORT_FONTS[DEFAULT_FONT_ID]
 PUBLIC_FONTS = Path(SCRIPT_DIR).parent / "public" / "fonts"
 COVER_LOGO = os.path.join(ASSETS_DIR, "cover-logo.png")
 
 
-def check_dependencies() -> None:
-    """Verifies that pandoc and tectonic are installed and accessible."""
+def check_dependencies(target_format: str) -> None:
+    """Verify that the tools for the requested output formats are available."""
     missing = []
     if not shutil.which("pandoc"):
         missing.append("pandoc")
     if not shutil.which("tectonic"):
         missing.append("tectonic")
+    if target_format != "pdf" and not shutil.which("pdftoppm"):
+        missing.append("pdftoppm (Poppler)")
 
     if missing:
         print(f"Error: Required tool(s) not found in PATH: {', '.join(missing)}", file=sys.stderr)
         print("Please install them before running this script:", file=sys.stderr)
-        print("  macOS (Homebrew): brew install pandoc tectonic", file=sys.stderr)
-        print("  Ubuntu/Debian:    sudo apt install pandoc && curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh", file=sys.stderr)
+        print("  macOS (Homebrew): brew install pandoc tectonic poppler", file=sys.stderr)
+        print("  Ubuntu/Debian:    sudo apt install pandoc poppler-utils && curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh", file=sys.stderr)
         sys.exit(1)
 
 
@@ -194,79 +195,13 @@ def determine_toc_depth(body: str, override_depth: Optional[int] = None) -> int:
     return 2
 
 
-def generate_cover_image(
-    title: str,
-    author: str,
-    logo_path: str,
-    fonts_dir: str,
-    output_file: str,
-    font_id: Optional[str] = None,
-) -> bool:
-    """Creates a self-contained SVG cover with the site logo and book metadata."""
-    if not os.path.exists(logo_path):
-        print(f"Warning: Cover logo not found: {logo_path}", file=sys.stderr)
-        return False
-
-    def data_uri(path: str, media_type: str) -> str:
-        with open(path, "rb") as fp:
-            encoded = base64.b64encode(fp.read()).decode("ascii")
-        return f"data:{media_type};base64,{encoded}"
-
-    regular, bold, _ = EXPORT_FONTS[font_id] if font_id else DEFAULT_EXPORT_FONT
-    font_css = ""
-    for weight, name in [(400, regular), (700, bold)]:
-        if not name:
-            continue
-        font_path = os.path.join(fonts_dir, name)
-        if os.path.exists(font_path):
-            media_type = "font/otf" if name.endswith(".otf") else "font/ttf"
-            font_css += (
-                f"@font-face{{font-family:'Cover Tamil';font-style:normal;font-weight:{weight};"
-                f"src:url('{data_uri(font_path, media_type)}');unicode-range:U+0B80-0BFF;}}"
-            )
-    if font_id == "tst-tamil":
-        font_css += "text{font-variant-ligatures:historical-ligatures;}"
-
-    logo_uri = data_uri(logo_path, "image/png")
-    safe_title = html.escape(title)
-
-    def cover_text(text: str, center: int, max_size: int, wrap: int, color: str, weight: int) -> str:
-        lines = textwrap.wrap(text, width=wrap, break_long_words=False, break_on_hyphens=False) or [""]
-        size = min(max_size, 1240 // max(1, max(map(len, lines))))
-        line_height = size * 1.25
-        spans = "".join(
-            f'<tspan x="800" y="{center + (index - (len(lines) - 1) / 2) * line_height:g}">{html.escape(line)}</tspan>'
-            for index, line in enumerate(lines)
-        )
-        return (
-            f'<text text-anchor="middle" fill="{color}" font-family="\'Cover Tamil\',serif" '
-            f'font-size="{size}" font-weight="{weight}">{spans}</text>'
-        )
-
-    title_text = cover_text(title, 1690, 126, 22, "#003b70", 700)
-    author_text = cover_text(author, 1980, 76, 28, "#008c87", 400)
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2560" viewBox="0 0 1600 2560" role="img" aria-label="{safe_title}">
-  <defs>
-    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f9f5ed"/>
-      <stop offset="1" stop-color="#e8f3f0"/>
-    </linearGradient>
-    <style>{font_css}</style>
-  </defs>
-  <rect width="1600" height="2560" fill="url(#background)"/>
-  <rect x="70" y="70" width="1460" height="2420" rx="36" fill="none" stroke="#003b70" stroke-width="14"/>
-  <rect x="94" y="94" width="1412" height="2372" rx="28" fill="none" stroke="#008c87" stroke-width="5"/>
-  <image href="{logo_uri}" x="250" y="210" width="1100" height="1100" preserveAspectRatio="xMidYMid meet"/>
-  <line x1="300" y1="1440" x2="1300" y2="1440" stroke="#e7a900" stroke-width="8"/>
-  {title_text}
-  {author_text}
-  <circle cx="800" cy="2215" r="14" fill="#e7a900"/>
-  <line x1="600" y1="2215" x2="760" y2="2215" stroke="#003b70" stroke-width="5"/>
-  <line x1="840" y1="2215" x2="1000" y2="2215" stroke="#003b70" stroke-width="5"/>
-</svg>'''
-    with open(output_file, "w", encoding="utf-8") as fp:
-        fp.write(svg)
-    return True
+def render_epub_cover(pdf_path: str, image_path: str) -> None:
+    """Render the branded PDF cover as a standalone RGB JPEG for EPUB readers."""
+    subprocess.run([
+        "pdftoppm", "-jpeg", "-jpegopt", "quality=92", "-f", "1", "-l", "1",
+        "-scale-to-x", "1600", "-scale-to-y", "-1", "-singlefile",
+        pdf_path, str(Path(image_path).with_suffix("")),
+    ], check=True)
 
 
 def build_epub(
@@ -318,8 +253,12 @@ def build_epub(
     if os.path.exists(epub_template):
         cmd.append(f"--template={epub_template}")
 
-    if cover_image and os.path.exists(cover_image):
+    has_cover = cover_image is not None and os.path.exists(cover_image)
+    if has_cover:
         cmd.append(f"--epub-cover-image={cover_image}")
+        cmd.extend(["-M", "has-rendered-cover=true"])
+        if not contributors:
+            cmd.append("--epub-title-page=false")
 
     meta_yaml_path = None
     try:
@@ -329,7 +268,7 @@ def build_epub(
 
         logo_path = COVER_LOGO
 
-        if os.path.exists(logo_path):
+        if not has_cover and os.path.exists(logo_path):
             with open(logo_path, "rb") as fp:
                 logo_b64 = base64.b64encode(fp.read()).decode("ascii")
             meta_dict["logo_data_uri"] = f"data:image/png;base64,{logo_b64}"
@@ -384,6 +323,7 @@ def build_pdf(
     contributors: str = "",
     verbose: bool = False,
     font_id: Optional[str] = None,
+    epub_cover_only: bool = False,
 ) -> bool:
     """Generates a PDF file using Pandoc with Tectonic engine and contributors on first page."""
     norm_fonts_dir = os.path.abspath(fonts_dir) + "/"
@@ -478,6 +418,8 @@ def build_pdf(
         "-H", header_tex_path,
     ]
 
+    if epub_cover_only:
+        cmd.extend(["-M", "epub-cover-only=true"])
     if os.path.exists(latex_template):
         cmd.append(f"--template={latex_template}")
 
@@ -537,7 +479,8 @@ def process_book(
     fonts_dir: str,
     epub_css: str,
     verbose: bool = False,
-    font_id: Optional[str] = None,
+    font_id: str = DEFAULT_FONT_ID,
+    suffix_font: bool = False,
 ) -> Dict[str, Optional[str]]:
     """Processes a single book markdown file and produces EPUB and/or PDF."""
     if not os.path.isfile(book_path):
@@ -549,13 +492,14 @@ def process_book(
 
     # Legacy transcriptions can contain invisible controls that XeTeX and XML reject.
     clean_content = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", raw_content)
-    meta, body = parse_frontmatter(raw_content)
+    meta, body = parse_frontmatter(clean_content)
     title = meta.get("title", os.path.splitext(os.path.basename(book_path))[0])
     author = meta.get("author", "Unknown")
-    slug = meta.get("slug") or meta.get("id") or os.path.splitext(os.path.basename(book_path))[0]
+    slug = meta.get("slug") or meta.get("id", "")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        print(f"Error: {book_path} needs a valid book slug.", file=sys.stderr)
+        return {"epub": None, "pdf": None}
     contributors = meta.get("contributors") or meta.get("acknowledgement") or ""
-    # Clean slug for filename
-    base_name = re.sub(r"[^a-zA-Z0-9_\-\.]", "-", slug)
 
     toc_depth = determine_toc_depth(body, toc_depth_override)
 
@@ -574,7 +518,7 @@ def process_book(
     print(f"========================================================")
 
     os.makedirs(output_dir, exist_ok=True)
-    variant_name = f"{base_name}-{font_id}" if font_id else base_name
+    variant_name = f"{slug}-{font_id}" if suffix_font else slug
 
     results = {"epub": None, "pdf": None}
 
@@ -586,57 +530,68 @@ def process_book(
             Path(input_file).write_text(clean_content, encoding="utf-8")
         epub_out = os.path.join(temp_dir, f"{variant_name}.epub")
         pdf_out = os.path.join(temp_dir, f"{variant_name}.pdf")
-        cover_image = os.path.join(temp_dir, f"{base_name}-cover.svg")
-        has_cover = generate_cover_image(
-            title=title,
-            author=author,
-            logo_path=logo_path,
-            fonts_dir=fonts_dir,
-            output_file=cover_image,
-            font_id=font_id,
-        )
+        has_cover = os.path.isfile(logo_path)
+        cover_logo = logo_path if has_cover else None
 
-        # Generate EPUB
-        if target_format in ("all", "epub"):
-            print("→ Generating EPUB...")
-            success = build_epub(
-                input_file=input_file,
-                output_file=epub_out,
-                toc_depth=toc_depth,
-                fonts_dir=fonts_dir,
-                epub_css=epub_css,
-                cover_image=cover_image if has_cover else None,
-                contributors=contributors,
-                verbose=verbose,
-                font_id=font_id,
-            )
-            if success and os.path.exists(epub_out):
-                size = format_size(os.path.getsize(epub_out))
-                print(f"  ✓ EPUB created: {epub_out} ({size})")
-                destination = os.path.join(output_dir, os.path.basename(epub_out))
-                shutil.move(epub_out, destination)
-                results["epub"] = destination
-
-        # Generate PDF
         if target_format in ("all", "pdf"):
             print("→ Generating PDF (Tectonic)...")
-            success = build_pdf(
+            if build_pdf(
                 input_file=input_file,
                 output_file=pdf_out,
                 toc_depth=toc_depth,
                 fonts_dir=fonts_dir,
                 temp_dir=temp_dir,
-                cover_logo_path=logo_path if has_cover else None,
+                cover_logo_path=cover_logo,
                 contributors=contributors,
                 verbose=verbose,
                 font_id=font_id,
-            )
-            if success and os.path.exists(pdf_out):
-                size = format_size(os.path.getsize(pdf_out))
-                print(f"  ✓ PDF created:  {pdf_out} ({size})")
+            ):
                 destination = os.path.join(output_dir, os.path.basename(pdf_out))
                 shutil.move(pdf_out, destination)
                 results["pdf"] = destination
+                print(f"  ✓ PDF created: {destination} ({format_size(os.path.getsize(destination))})")
+
+        if target_format in ("all", "epub"):
+            print("→ Generating EPUB...")
+            cover_image = None
+            if has_cover:
+                frontmatter = clean_content[:-len(body)] if body else clean_content
+                cover_source = os.path.join(temp_dir, "cover.md")
+                Path(cover_source).write_text(frontmatter, encoding="utf-8")
+                cover_pdf = os.path.join(temp_dir, "cover.pdf")
+                if not build_pdf(
+                    input_file=cover_source,
+                    output_file=cover_pdf,
+                    toc_depth=toc_depth,
+                    fonts_dir=fonts_dir,
+                    temp_dir=temp_dir,
+                    cover_logo_path=cover_logo,
+                    verbose=verbose,
+                    font_id=font_id,
+                    epub_cover_only=True,
+                ):
+                    return results
+                cover_image = os.path.join(temp_dir, f"{slug}-cover.jpg")
+                try:
+                    render_epub_cover(cover_pdf, cover_image)
+                except subprocess.CalledProcessError as exc:
+                    print(f"Error rendering EPUB cover for {book_path}: {exc}", file=sys.stderr)
+                    return results
+            if build_epub(
+                input_file=input_file,
+                output_file=epub_out,
+                toc_depth=toc_depth,
+                fonts_dir=fonts_dir,
+                epub_css=epub_css,
+                cover_image=cover_image,
+                contributors=contributors,
+                verbose=verbose,
+                font_id=font_id,
+            ):
+                destination = os.path.join(output_dir, os.path.basename(epub_out))
+                shutil.move(epub_out, destination)
+                results["epub"] = destination
+                print(f"  ✓ EPUB created: {destination} ({format_size(os.path.getsize(destination))})")
 
     return results
 
@@ -688,8 +643,8 @@ def main() -> None:
         help="Enable verbose output from Pandoc and Tectonic"
     )
 
-    parser.add_argument("--font", choices=["all", *EXPORT_FONTS],
-                        help="Generate a font-specific edition, or all editions")
+    parser.add_argument("--font", choices=["all", *EXPORT_FONTS], default=DEFAULT_FONT_ID,
+                        help="Tamil font to embed (default: noto-sans). 'all' appends font IDs to filenames.")
     parser.add_argument("--jobs", type=int, default=1,
                         help="Number of book editions to generate concurrently (default: 1)")
 
@@ -697,7 +652,7 @@ def main() -> None:
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
 
-    check_dependencies()
+    check_dependencies(args.format)
     ensure_tamil_fonts(args.fonts_dir)
 
     target_files = []
@@ -742,6 +697,7 @@ def main() -> None:
             epub_css=args.css,
             verbose=args.verbose,
             font_id=font_id,
+            suffix_font=args.font == "all",
         )
         return all(result[fmt] for fmt in formats)
 

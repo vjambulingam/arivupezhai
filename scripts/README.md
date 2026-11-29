@@ -12,12 +12,10 @@ Script to generate high-quality **EPUB3** and **PDF** files from book markdown (
 2. **Preserved Hardline Breaks**:
    - Uses `markdown+hard_line_breaks` to preserve all poetic verses, stanzas, and line endings as written in the source markdown.
 
-3. **Frontmatter Contributors on First Page**:
+3. **Contributors page**:
    - Automatically extracts `contributors` (or `acknowledgement`) from the markdown YAML frontmatter.
-   - Formats and displays this block prominently on the **first page** in both EPUB and PDF formats:
-     - **EPUB**: Rendered on the title page (`title_page.xhtml`) directly under the author block with custom styling (`.contributors`), title `பங்களிப்பாளர்கள் / பதிப்புரை`, and dark-mode adaptation.
-     - **PDF**: Formatted inside a centered block with decorative horizontal rules directly beneath `\maketitle` on page 1 before the Table of Contents.
-     - Preserves all multi-line contributor credits, names, organizations, and URLs.
+   - Places `பங்களிப்பாளர்கள் / பதிப்புரை` on its own page after the generated cover and before the table of contents in both formats.
+   - Keeps multi-line credits, names, organizations, and URLs. Books without credits skip this page.
 
 4. **Auto-Generated Table of Contents (TOC)**:
    - Auto-detects whether the book requires **TOC depth 2 or 3**:
@@ -32,7 +30,7 @@ Script to generate high-quality **EPUB3** and **PDF** files from book markdown (
 
 6. **Book-Specific Covers**:
    - Generates a cover for each book using the site logo, the book title, and the author name from frontmatter.
-   - Registers the cover in EPUB metadata for e-reader library views and renders the matching composition as the first page of the PDF.
+   - Uses the PDF cover template for both formats. The EPUB embeds an RGB JPEG as the cover image for e-reader library views.
 
 ---
 
@@ -40,6 +38,7 @@ Script to generate high-quality **EPUB3** and **PDF** files from book markdown (
 
 - **Pandoc** (>= 2.19): `brew install pandoc`
 - **Tectonic** (>= 0.15): `brew install tectonic`
+- **Poppler** for EPUB covers: `brew install poppler` (macOS) or `sudo apt install poppler-utils` (Debian/Ubuntu).
 - **Python 3**: Pre-installed on macOS.
 
 ---
@@ -47,7 +46,8 @@ Script to generate high-quality **EPUB3** and **PDF** files from book markdown (
 ## Usage
 
 ### 1. Generate both EPUB and PDF for a single book
-Files are saved by default to `public/downloads/`:
+Files are saved as `public/downloads/<slug>.pdf` and `public/downloads/<slug>.epub`.
+Both formats use Noto Sans Tamil by default. The files can be staged in Git.
 ```bash
 python3 scripts/generate-book-formats.py src/content/books/AP001-thirukkural.md
 # or using the shell wrapper:
@@ -86,18 +86,17 @@ python3 scripts/generate-book-formats.py src/content/books/AP001-thirukkural.md 
 python3 scripts/generate-book-formats.py --all
 ```
 
-### 6. Generate the font choices for the book intro page
+### 6. Generate font-specific editions
 
 ```bash
-python3 scripts/generate-book-formats.py --font all --jobs 2 --output-dir public/downloads/generated src/content/books/AP002-aathichudi.md
+python3 scripts/generate-book-formats.py --font all --jobs 2 --output-dir /tmp/arivupezhai-editions src/content/books/AP002-aathichudi.md
 ```
 
 Use `--all` in place of a filename to generate the full catalog locally. Use `--font tst-tamil`
-or `noto-sans` to generate one font edition. The intro page
-shows editions present when the site builds. Generated local files are ignored by Git.
+or `noto-sans` to generate one font edition under the book slug. Only `--font all` appends font IDs to distinguish the editions.
 
 The GitHub Pages workflow generates the same files in its temporary directory and publishes them
-as PDF and EPUB release assets. The built intro pages link directly to those assets.
+as PDF and EPUB release assets.
 
 ---
 
@@ -109,7 +108,7 @@ scripts/
 ├── generate-book-formats.sh    # Executable shell wrapper
 ├── README.md                   # Documentation
 ├── assets/
-│   ├── document.tex            # Pandoc LaTeX template with page 1 contributors block
+│   ├── document.tex            # Pandoc LaTeX template with cover and contributors pages
 │   ├── epub.css                # EPUB stylesheet with font embedding & dark mode
 │   ├── epub3.html              # Pandoc EPUB3 template with title page contributors block
 │   └── header.tex              # LaTeX/Tectonic fontspec and geometry header

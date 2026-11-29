@@ -47,6 +47,8 @@ jobs:
 
       - name: Install book generation tools
         run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
           curl --fail --silent --show-error --location --retry 3 https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-1-amd64.deb -o "$RUNNER_TEMP/pandoc.deb"
           sudo dpkg -i "$RUNNER_TEMP/pandoc.deb"
           mkdir -p "$RUNNER_TEMP/book-tools"

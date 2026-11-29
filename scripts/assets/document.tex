@@ -84,21 +84,27 @@ $if(cover_logo_path)$
   \vspace*{1.0cm}
   {\color[HTML]{003B70}\rule{\textwidth}{2pt}}\par
   \vspace{1.2cm}
-  \includegraphics[width=0.68\textwidth,height=0.47\textheight,keepaspectratio]{$cover_logo_path$}\par
+  \includegraphics[width=0.68\textwidth,height=$if(epub-cover-only)$0.39$else$0.47$endif$\textheight,keepaspectratio]{$cover_logo_path$}\par
   \vspace{1.0cm}
   {\color[HTML]{E7A900}\rule{0.72\textwidth}{1.4pt}}\par
   \vspace{1.2cm}
-  {\color[HTML]{003B70}\Huge\bfseries $title$\par}
+  {\color[HTML]{003B70}$if(epub-cover-only)$\fontsize{32}{40}\selectfont$else$\Huge$endif$\bfseries $title$\par}
   \vspace{0.8cm}
-  {\color[HTML]{008C87}\Large $for(author)$$author$$sep$ \and $endfor$\par}
+  {\color[HTML]{008C87}$if(epub-cover-only)$\fontsize{22}{29}\selectfont$else$\Large$endif$ $for(author)$$author$$sep$ \and $endfor$\par}
   \vfill
   {\color[HTML]{003B70}\rule{\textwidth}{2pt}}\par
 \end{titlepage}
+$if(epub-cover-only)$
+\end{document}
 $endif$
+$else$
 $if(title)$
 \maketitle
 \thispagestyle{empty}
+$endif$
+$endif$
 $if(contributors)$
+\thispagestyle{empty}
 \begin{center}
 \vspace{0.2em}
 \parbox{0.88\textwidth}{%
@@ -111,6 +117,7 @@ $if(contributors)$
 \vspace{1.2em}
 \end{center}
 $elseif(acknowledgement)$
+\thispagestyle{empty}
 \begin{center}
 \vspace{0.2em}
 \parbox{0.88\textwidth}{%
@@ -123,12 +130,24 @@ $elseif(acknowledgement)$
 \vspace{1.2em}
 \end{center}
 $endif$
+$if(cover_logo_path)$
+$if(contributors)$
+\clearpage
+$elseif(acknowledgement)$
+\clearpage
+$endif$
+$endif$
 $if(abstract)$
 \begin{abstract}
 $abstract$
 \end{abstract}
-$endif$
 \clearpage
+$endif$
+$if(cover_logo_path)$
+$else$
+$if(title)$
+\clearpage
+$endif$
 $endif$
 
 $for(include-before)$
