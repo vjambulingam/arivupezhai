@@ -20,10 +20,6 @@ jobs:
   build:
     name: Build Static Site
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -44,45 +40,6 @@ jobs:
         run: npm test
         env:
           ASTRO_TELEMETRY_DISABLED: 1
-
-      - name: Install book generation tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils
-          curl --fail --silent --show-error --location --retry 3 https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-1-amd64.deb -o "$RUNNER_TEMP/pandoc.deb"
-          sudo dpkg -i "$RUNNER_TEMP/pandoc.deb"
-          mkdir -p "$RUNNER_TEMP/book-tools"
-          curl --fail --silent --show-error --location --retry 3 https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$RUNNER_TEMP/book-tools"
-          echo "$RUNNER_TEMP/book-tools" >> "$GITHUB_PATH"
-
-      - name: Generate branded book downloads
-        run: python3 scripts/generate-book-formats.py --all --font all --jobs 2 --output-dir "$RUNNER_TEMP/book-exports"
-
-      - name: Set book download release version
-        env:
-          EXPORT_HASH: ${{ hashFiles('src/content/books/**', 'scripts/generate-book-formats.py', 'scripts/assets/**', 'scripts/fonts/**', 'public/fonts/*-OFL.txt', '.github/workflows/deploy.yml') }}
-        run: echo "BOOK_EXPORT_RELEASE_PREFIX=book-exports-$EXPORT_HASH" >> "$GITHUB_ENV"
-
-      - name: Publish book download files
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for format in pdf epub; do
-            tag="$BOOK_EXPORT_RELEASE_PREFIX-$format"
-            if draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
-              if [ "$draft" = false ]; then continue; fi
-            else
-              gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "Book downloads ($format)" --notes "Generated book editions for the அறிவுப்பேழை reader."
-            fi
-            gh release upload "$tag" --clobber "$RUNNER_TEMP/book-exports/"*."$format"
-            gh release edit "$tag" --draft=false
-          done
-
-      - name: Build the site with download links
-        env:
-          BOOK_EXPORT_DIR: ${{ runner.temp }}/book-exports
-          BOOK_EXPORT_RELEASE_BASE: https://github.com/${{ github.repository }}/releases/download
-        run: npm run build
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3

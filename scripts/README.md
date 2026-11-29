@@ -95,8 +95,7 @@ python3 scripts/generate-book-formats.py --font all --jobs 2 --output-dir /tmp/a
 Use `--all` in place of a filename to generate the full catalog locally. Use `--font tst-tamil`
 or `noto-sans` to generate one font edition under the book slug. Only `--font all` appends font IDs to distinguish the editions.
 
-The GitHub Pages workflow generates the same files in its temporary directory and publishes them
-as PDF and EPUB release assets.
+The site build copies the PDFs and EPUBs tracked in `public/downloads/` into the GitHub Pages artifact.
 
 ---
 
