@@ -154,6 +154,31 @@ const catalogUrl = getUrl('/catalog');
       </div>
     </section>
 
+    <section aria-labelledby="reading-preferences-heading" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <h2 id="reading-preferences-heading" class="font-tamil-serif text-2xl font-bold text-[var(--text-main)] sm:text-3xl">வாசிப்பு அமைப்புகள்</h2>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <h3 class="font-tamil-serif text-lg font-bold text-[var(--text-main)]">எழுத்துரு</h3>
+          <p class="mt-2 font-tamil-sans leading-8 text-[var(--text-muted)]">
+            ஒரு நூலின் வாசிப்புப் பகுதியைத் திறந்து, A− / A+ பொத்தான்களுக்கு அருகிலுள்ள எழுத்துருப் பட்டியலில் உங்களுக்கு விருப்பமான எழுத்துருவைத் தேர்ந்தெடுக்கலாம்.
+          </p>
+          <a href={getUrl('reading-tools/')} class="mt-3 inline-flex min-h-11 items-center font-tamil-sans font-semibold text-[var(--accent-primary)] underline underline-offset-4">
+            வாசிப்புக் கருவிகளைத் திறக்க
+          </a>
+        </div>
+        <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <h3 class="font-tamil-serif text-lg font-bold text-[var(--text-main)]">வாசிப்பு வண்ணம்</h3>
+          <p class="mt-2 font-tamil-sans leading-8 text-[var(--text-muted)]">
+            மேல்பட்டியலில் வாசிப்பு வண்ணத்தை மாற்றலாம். கைப்பேசியில் மெனுவைத் திறந்து «வாசிப்பு வண்ணம்» என்ற பட்டியலைப் பயன்படுத்துங்கள்.
+          </p>
+          <a href={getUrl('reading-tools/')} class="mt-3 inline-flex min-h-11 items-center font-tamil-sans font-semibold text-[var(--accent-primary)] underline underline-offset-4">
+            வாசிப்புக் கருவிகளைத் திறக்க
+          </a>
+        </div>
+      </div>
+      <p class="mt-4 font-tamil-sans text-sm leading-7 text-[var(--text-muted)]">உங்கள் தேர்வுகளை இந்த உலாவி நினைவில் வைத்திருக்கும்.</p>
+    </section>
+
     <section class="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 lg:px-8">
       <div class="catalog-callout flex flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--border-subtle)] px-6 py-7 sm:flex-row sm:items-center sm:px-8">
         <div>

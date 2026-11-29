@@ -79,8 +79,39 @@ body {
 }
 
 /* Classical Tamil Typography Classes */
+@font-face {
+  font-family: 'TST Tamil';
+  src: url('/fonts/TSTTamil.woff') format('woff');
+  font-display: swap;
+  unicode-range: U+0B80-0BFF;
+}
+
+@font-face {
+  font-family: 'Vaigai';
+  src: url('/fonts/Vaigai-Regular.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0B80-0BFF;
+}
+
+.font-tamil-tst-tamil {
+  font-family: 'TST Tamil', 'Noto Serif Tamil', serif;
+  font-variant-ligatures: historical-ligatures;
+}
+
+.font-tamil-tst-tamil .tamil-verse-line {
+  letter-spacing: normal;
+}
+
+.font-tamil-vaigai {
+  font-family: 'Vaigai', 'Noto Serif Tamil', serif;
+}
+
 .font-tamil-serif {
-  font-family: 'Noto Serif Tamil', 'Mukta Malar', serif;
+  font-family: 'Noto Serif Tamil', serif;
+}
+
+.font-tamil-noto-serif {
+  font-family: 'Noto Serif Tamil', serif;
 }
 
 .font-tamil-sans {

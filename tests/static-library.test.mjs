@@ -158,7 +158,7 @@ test('book list includes available books with bilingual metadata and stable cata
   assert.equal(rows.length, index.filter((item) => item.type === 'book' && item.url).length);
   for (const [id, route, title, titleEn, author, authorEn, genre, genreEn] of [
     ['AP001', 'thirukkural', 'திருக்குறள்', 'Thirukkural', 'திருவள்ளுவர்', 'Thiruvalluvar', 'நீதிநெறி நூல்கள்', 'Ethical Literature'],
-    ['AP002', 'aathichudi', 'ஆத்திசூடி', 'Aathichudi', 'ஒளவையார்', 'Avvaiyar', 'நீதிநெறி நூல்கள்', 'Ethical Literature'],
+    ['AP002', 'aathichudi', 'ஆத்திச்சூடி', 'Aathichudi', 'ஒளவையார்', 'Avvaiyar', 'நீதிநெறி நூல்கள்', 'Ethical Literature'],
     ['AP003', 'kondrai-vendhan', 'கொன்றை வேந்தன்', 'Kondrai Vendhan', 'ஒளவையார்', 'Avvaiyar', 'நீதிநெறி நூல்கள்', 'Ethical Literature'],
     ['AP004', 'nalvazhi', 'நல்வழி', 'Nalvazhi', 'ஒளவையார்', 'Avvaiyar', 'நீதிநெறி நூல்கள்', 'Ethical Literature'],
     ['AP005', 'moodhurai', 'மூதுரை', 'Moodhurai', 'ஒளவையார்', 'Avvaiyar', 'நீதிநெறி நூல்கள்', 'Ethical Literature'],

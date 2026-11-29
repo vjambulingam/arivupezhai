@@ -24,8 +24,11 @@ const next = index < book.sections.length - 1 ? chapterUrl(book.slug, book.secti
         </select>
       </div>
       <div id="reader-display-controls" class="flex items-center gap-3">
-        <select id="reader-font-select" aria-label="எழுத்துரு" class="hidden sm:inline-block px-2.5 py-1.5 rounded-xl bg-[var(--bg-surface)] text-[var(--text-main)] border border-[var(--border-subtle)]">
-          <option value="font-tamil-serif">Noto Serif</option>
+        <select id="reader-font-select" aria-label="எழுத்துரு" class="px-2.5 py-1.5 rounded-xl bg-[var(--bg-surface)] text-[var(--text-main)] border border-[var(--border-subtle)]">
+          <option value="font-tamil-serif">Automatic</option>
+          <option value="font-tamil-noto-serif">Noto Serif Tamil</option>
+          <option value="font-tamil-tst-tamil">TST Tamil</option>
+          <option value="font-tamil-vaigai">Vaigai</option>
           <option value="font-tamil-malar">Mukta Malar</option>
           <option value="font-tamil-sans">Noto Sans</option>
         </select>
@@ -107,12 +110,19 @@ const next = index < book.sections.length - 1 ? chapterUrl(book.slug, book.secti
     });
   }
   function applyFont(value: string) {
-    if (!container || !font || !['font-tamil-serif', 'font-tamil-malar', 'font-tamil-sans'].includes(value)) return;
-    container.classList.remove('font-tamil-serif', 'font-tamil-malar', 'font-tamil-sans');
+    if (!container || !font) return;
+    const options = Array.from(font.options, (option) => option.value);
+    if (!options.includes(value)) return;
+    container.classList.remove(...options);
     container.classList.add(value);
     font.value = value;
   }
-  applyFont(localStorage.getItem('arivupezhai_reader_font') || 'font-tamil-serif');
+  const savedFont = localStorage.getItem('arivupezhai_reader_font');
+  if (savedFont && font && !Array.from(font.options).some((option) => option.value === savedFont)) {
+    localStorage.removeItem('arivupezhai_reader_font');
+  } else if (savedFont) {
+    applyFont(savedFont);
+  }
   font?.addEventListener('change', () => {
     applyFont(font.value);
     localStorage.setItem('arivupezhai_reader_font', font.value);

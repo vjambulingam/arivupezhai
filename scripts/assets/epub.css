@@ -6,6 +6,7 @@
   font-style: normal;
   font-weight: 400;
   src: url("../fonts/NotoSerifTamil-Regular.ttf");
+  unicode-range: U+0B80-0BFF;
 }
 
 @font-face {
@@ -13,6 +14,7 @@
   font-style: normal;
   font-weight: 700;
   src: url("../fonts/NotoSerifTamil-Bold.ttf");
+  unicode-range: U+0B80-0BFF;
 }
 
 @font-face {
@@ -20,6 +22,7 @@
   font-style: normal;
   font-weight: 400;
   src: url("../fonts/NotoSansTamil-Regular.ttf");
+  unicode-range: U+0B80-0BFF;
 }
 
 @font-face {
@@ -27,6 +30,7 @@
   font-style: normal;
   font-weight: 700;
   src: url("../fonts/NotoSansTamil-Bold.ttf");
+  unicode-range: U+0B80-0BFF;
 }
 
 /* Global Typography */

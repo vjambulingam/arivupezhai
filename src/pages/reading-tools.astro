@@ -41,29 +41,34 @@ const palettes = [
   }
 ];
 
-const homeUrl = getUrl('/');
 const thirukkuralReaderUrl = getUrl('book/thirukkural/read/1/');
+const previewFonts = [
+  { name: 'TST Tamil', className: 'font-tamil-tst-tamil' },
+  { name: 'Vaigai', className: 'font-tamil-vaigai' },
+  { name: 'Noto Serif Tamil', className: 'font-tamil-noto-serif' },
+  { name: 'Mukta Malar', className: 'font-tamil-malar' },
+  { name: 'Noto Sans Tamil', className: 'font-tamil-sans' },
+];
+const fontSample = [
+  'ணா · றா · னா',
+  'ணை · லை · ளை · னை',
+  'காணாத வானம், ஆறாத துயர்',
+  'மணை, மலை, களை, பனை',
+];
 ---
 
 <Layout
-  title="வாசிப்பு வண்ணத் தீம்கள் • அறிவுப்பேழை"
-  description="தமிழ் வாசகர்களுக்காக வடிவமைக்கப்பட்ட 3 வாசிப்பு வண்ணத் தீம்களின் ஒப்பீட்டுப் பக்கம்."
+  title="வாசிப்புக் கருவிகள் (Reading Tools) • அறிவுப்பேழை"
+  description="தமிழ் நூல்களுக்கான வாசிப்பு வண்ணங்கள், எழுத்துருக்கள், எழுத்தளவு மற்றும் வரியிடைவெளியைச் சோதித்துப் பாருங்கள்."
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
     
-    <!-- Breadcrumb & Header -->
     <div class="text-center max-w-3xl mx-auto space-y-4 mb-12">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-tamil-sans text-[var(--accent-primary)] font-medium">
-        <span>வண்ணத் தேர்வு மாதிரிப் பக்கம்</span>
-      </div>
       <h1 class="font-tamil-serif font-bold text-3xl sm:text-5xl text-[var(--text-main)] tracking-tight">
-        வாசிப்பு வண்ணத் தீம்கள்
+        வாசிப்புக் கருவிகள் (Reading Tools)
       </h1>
       <p class="font-tamil-sans text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-        தமிழ் நூல்களைப் படிக்கும் போது வாசகர்கள் மணிக்கணக்கில் வாசிப்பில் மூழ்குவர். இதமான நீடித்த வாசிப்புக்காக பிரத்யேகமாக தேர்ந்தெடுக்கப்பட்ட 3 தனித்துவமான தீம்கள் (செப்பேடு, இரவுக் கூடம், குறிஞ்சிக் குளிர்) கீழே வடிவமைக்கப்பட்டுள்ளன.
-      </p>
-      <p class="text-xs text-[var(--text-dim)] font-tamil-sans">
-        ஒவ்வொரு வண்ணத்திலும் திருக்குறள் மாதிரி காட்டப்பட்டுள்ளது. நீங்கள் விரும்பும் தீமைத் தேர்ந்தெடுத்து தளத்திற்குப் பொருத்தலாம்.
+        திருக்குறள் மாதிரிகளைக் கொண்டு வாசிப்பு வண்ணங்களை ஒப்பிட்டுத் தேர்ந்தெடுக்கலாம். கீழே எழுத்துரு, எழுத்தளவு, வரியிடைவெளி ஆகியவற்றை மாற்றி முன்னோட்டம் பார்க்கலாம்.
       </p>
     </div>
 
@@ -225,9 +230,8 @@ const thirukkuralReaderUrl = getUrl('book/thirukkural/read/1/');
               id="playground-font-select"
               class="w-full min-w-0 sm:w-auto sm:max-w-full px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] text-[var(--text-main)] border border-[var(--border-subtle)] focus:outline-none"
             >
-              <option value="font-tamil-serif">Noto Serif Tamil (செய்யுள்)</option>
-              <option value="font-tamil-malar">Mukta Malar (செவ்வியல்)</option>
-              <option value="font-tamil-sans">Noto Sans Tamil (நவீன உரை)</option>
+              <option value="font-tamil-serif">Automatic</option>
+              {previewFonts.map(({ className, name }) => <option value={className}>{name}</option>)}
             </select>
           </label>
 
@@ -262,14 +266,29 @@ const thirukkuralReaderUrl = getUrl('book/thirukkural/read/1/');
           class="p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-tamil-serif transition-all"
           style="font-size: 1.15rem; line-height: 2.0;"
         >
-          <div class="tamil-verse-line">
-            <p>கற்க கசடறக் கற்பவை கற்றபின்</p>
-            <p>நிற்க அதற்குத் தக.</p>
-          </div>
+          <p class="tamil-verse-line">
+            {fontSample.map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}
+          </p>
           <div class="mt-4 pt-4 border-t border-[var(--border-subtle)] text-sm font-tamil-sans opacity-90">
-            <p><strong>விளக்கம்:</strong> கற்கத் தகுந்த நூல்களைக் குற்றமறக் கற்க வேண்டும்; அவ்வாறு கற்ற பிறகு, கற்ற கல்விக்கு ஏற்றவாறு அறநெறியில் நின்று ஒழுக வேண்டும்.</p>
+            <p>மேலுள்ள பட்டியலில் எழுத்துருக்களை மாறி மாறித் தேர்ந்தெடுத்து, உயிர்க்குறிகள் மெய்யெழுத்துகளுடன் இணையும் வடிவத்தை ஒப்பிடுங்கள்.</p>
           </div>
         </div>
+
+        <section aria-labelledby="font-specimens-heading">
+          <h3 id="font-specimens-heading" class="font-tamil-serif text-lg font-bold text-[var(--text-main)]">எழுத்துரு மாதிரிகள்</h3>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            {previewFonts.map(({ className, name }) => (
+              <figure class="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] p-4">
+                <figcaption class="mb-2 font-tamil-sans text-sm font-semibold text-[var(--text-muted)]">{name}</figcaption>
+                <div class:list={[className, 'text-[1.15rem] text-[var(--text-main)]']}>
+                  <p class="tamil-verse-line">
+                    {fontSample.map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}
+                  </p>
+                </div>
+              </figure>
+            ))}
+          </div>
+        </section>
 
       </div>
     </div>
@@ -334,8 +353,9 @@ const thirukkuralReaderUrl = getUrl('book/thirukkural/read/1/');
   let currentFontSize = 1.15;
 
   if (fontSelect && outputBox) {
+    const fontClasses = Array.from(fontSelect.options, (option) => option.value);
     fontSelect.addEventListener('change', () => {
-      outputBox.classList.remove('font-tamil-serif', 'font-tamil-malar', 'font-tamil-sans');
+      outputBox.classList.remove(...fontClasses);
       outputBox.classList.add(fontSelect.value);
     });
   }

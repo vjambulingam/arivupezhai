@@ -2,6 +2,7 @@
 dist/
 .astro/
 output/
+public/downloads/generated/
 
 # Dependencies
 node_modules/

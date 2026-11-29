@@ -86,6 +86,19 @@ python3 scripts/generate-book-formats.py src/content/books/AP001-thirukkural.md 
 python3 scripts/generate-book-formats.py --all
 ```
 
+### 6. Generate the font choices for the book intro page
+
+```bash
+python3 scripts/generate-book-formats.py --font all --jobs 2 --output-dir public/downloads/generated src/content/books/AP002-aathichudi.md
+```
+
+Use `--all` in place of a filename to generate the full catalog locally. Use `--font tst-tamil`
+or `noto-sans` to generate one font edition. The intro page
+shows editions present when the site builds. Generated local files are ignored by Git.
+
+The GitHub Pages workflow generates the same files in its temporary directory and publishes them
+as PDF and EPUB release assets. The built intro pages link directly to those assets.
+
 ---
 
 ## Directory Layout

@@ -26,7 +26,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
 from typing import Dict, List, Optional, Tuple
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +48,15 @@ REQUIRED_FONTS = [
     "NotoSansTamil-Regular.ttf",
     "NotoSansTamil-Bold.ttf",
 ]
+
+
+EXPORT_FONTS = {
+    "tst-tamil": ("TSTTamil.otf", None, "TSTTamil-OFL.txt"),
+    "noto-sans": ("NotoSansTamil-Regular.ttf", "NotoSansTamil-Bold.ttf", "NotoTamil-OFL.txt"),
+}
+DEFAULT_EXPORT_FONT = ("NotoSerifTamil-Regular.ttf", "NotoSerifTamil-Bold.ttf", "NotoTamil-OFL.txt")
+PUBLIC_FONTS = Path(SCRIPT_DIR).parent / "public" / "fonts"
+COVER_LOGO = os.path.join(ASSETS_DIR, "cover-logo.png")
 
 
 def check_dependencies() -> None:
@@ -187,6 +200,7 @@ def generate_cover_image(
     logo_path: str,
     fonts_dir: str,
     output_file: str,
+    font_id: Optional[str] = None,
 ) -> bool:
     """Creates a self-contained SVG cover with the site logo and book metadata."""
     if not os.path.exists(logo_path):
@@ -198,23 +212,39 @@ def generate_cover_image(
             encoded = base64.b64encode(fp.read()).decode("ascii")
         return f"data:{media_type};base64,{encoded}"
 
-    regular_font = os.path.join(fonts_dir, "NotoSerifTamil-Regular.ttf")
-    bold_font = os.path.join(fonts_dir, "NotoSerifTamil-Bold.ttf")
+    regular, bold, _ = EXPORT_FONTS[font_id] if font_id else DEFAULT_EXPORT_FONT
     font_css = ""
-    if os.path.exists(regular_font):
-        font_css += (
-            "@font-face{font-family:'Cover Tamil';font-style:normal;font-weight:400;"
-            f"src:url('{data_uri(regular_font, 'font/ttf')}') format('truetype');}}"
-        )
-    if os.path.exists(bold_font):
-        font_css += (
-            "@font-face{font-family:'Cover Tamil';font-style:normal;font-weight:700;"
-            f"src:url('{data_uri(bold_font, 'font/ttf')}') format('truetype');}}"
-        )
+    for weight, name in [(400, regular), (700, bold)]:
+        if not name:
+            continue
+        font_path = os.path.join(fonts_dir, name)
+        if os.path.exists(font_path):
+            media_type = "font/otf" if name.endswith(".otf") else "font/ttf"
+            font_css += (
+                f"@font-face{{font-family:'Cover Tamil';font-style:normal;font-weight:{weight};"
+                f"src:url('{data_uri(font_path, media_type)}');unicode-range:U+0B80-0BFF;}}"
+            )
+    if font_id == "tst-tamil":
+        font_css += "text{font-variant-ligatures:historical-ligatures;}"
 
     logo_uri = data_uri(logo_path, "image/png")
     safe_title = html.escape(title)
-    safe_author = html.escape(author)
+
+    def cover_text(text: str, center: int, max_size: int, wrap: int, color: str, weight: int) -> str:
+        lines = textwrap.wrap(text, width=wrap, break_long_words=False, break_on_hyphens=False) or [""]
+        size = min(max_size, 1240 // max(1, max(map(len, lines))))
+        line_height = size * 1.25
+        spans = "".join(
+            f'<tspan x="800" y="{center + (index - (len(lines) - 1) / 2) * line_height:g}">{html.escape(line)}</tspan>'
+            for index, line in enumerate(lines)
+        )
+        return (
+            f'<text text-anchor="middle" fill="{color}" font-family="\'Cover Tamil\',serif" '
+            f'font-size="{size}" font-weight="{weight}">{spans}</text>'
+        )
+
+    title_text = cover_text(title, 1690, 126, 22, "#003b70", 700)
+    author_text = cover_text(author, 1980, 76, 28, "#008c87", 400)
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2560" viewBox="0 0 1600 2560" role="img" aria-label="{safe_title}">
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
@@ -228,8 +258,8 @@ def generate_cover_image(
   <rect x="94" y="94" width="1412" height="2372" rx="28" fill="none" stroke="#008c87" stroke-width="5"/>
   <image href="{logo_uri}" x="250" y="210" width="1100" height="1100" preserveAspectRatio="xMidYMid meet"/>
   <line x1="300" y1="1440" x2="1300" y2="1440" stroke="#e7a900" stroke-width="8"/>
-  <text x="800" y="1700" text-anchor="middle" fill="#003b70" font-family="'Cover Tamil',serif" font-size="126" font-weight="700">{safe_title}</text>
-  <text x="800" y="1910" text-anchor="middle" fill="#008c87" font-family="'Cover Tamil',serif" font-size="76" font-weight="400">{safe_author}</text>
+  {title_text}
+  {author_text}
   <circle cx="800" cy="2215" r="14" fill="#e7a900"/>
   <line x1="600" y1="2215" x2="760" y2="2215" stroke="#003b70" stroke-width="5"/>
   <line x1="840" y1="2215" x2="1000" y2="2215" stroke="#003b70" stroke-width="5"/>
@@ -247,15 +277,29 @@ def build_epub(
     epub_css: str,
     cover_image: Optional[str] = None,
     contributors: str = "",
-    verbose: bool = False
+    verbose: bool = False,
+    font_id: Optional[str] = None,
 ) -> bool:
     """Generates an EPUB3 file using Pandoc with embedded Tamil fonts and contributors on title page."""
-    font_files = [
-        os.path.join(fonts_dir, "NotoSerifTamil-Regular.ttf"),
-        os.path.join(fonts_dir, "NotoSerifTamil-Bold.ttf"),
-        os.path.join(fonts_dir, "NotoSansTamil-Regular.ttf"),
-        os.path.join(fonts_dir, "NotoSansTamil-Bold.ttf"),
-    ]
+    font_files = REQUIRED_FONTS
+    if font_id:
+        regular, bold, _ = EXPORT_FONTS[font_id]
+        font_files = [name for name in (regular, bold) if name]
+        css = Path(epub_css).read_text(encoding="utf-8")
+        if Path(epub_css).resolve() == Path(ASSETS_DIR, "epub.css").resolve():
+            css = re.sub(r"@font-face\s*\{[^}]*\}", "", css)
+        for weight, name in [(400, regular), (700, bold)]:
+            if name:
+                css += (
+                    f'\n@font-face {{ font-family: "Export Tamil"; font-weight: {weight}; '
+                    f'src: url("../fonts/{name}"); unicode-range: U+0B80-0BFF; }}'
+                )
+        css += '\nbody, h1, h2, h3, h4, h5, h6, .contributors-title { font-family: "Export Tamil", serif; }\n'
+        if font_id == "tst-tamil":
+            css += 'body { font-variant-ligatures: historical-ligatures; }\n.contributors-title { letter-spacing: normal; }\n'
+        epub_css = os.path.join(os.path.dirname(output_file), "export-font.css")
+        Path(epub_css).write_text(css, encoding="utf-8")
+    font_files = [os.path.join(fonts_dir, name) for name in font_files]
 
     epub_template = os.path.join(ASSETS_DIR, "epub3.html")
 
@@ -283,12 +327,7 @@ def build_epub(
         if contributors:
             meta_dict["contributors"] = contributors
 
-        repo_root = os.path.dirname(SCRIPT_DIR)
-        logo_path = os.path.join(repo_root, "public", "arivupezhai-logo.png")
-        if not os.path.exists(logo_path):
-            alt_path = os.path.abspath("public/arivupezhai-logo.png")
-            if os.path.exists(alt_path):
-                logo_path = alt_path
+        logo_path = COVER_LOGO
 
         if os.path.exists(logo_path):
             with open(logo_path, "rb") as fp:
@@ -321,6 +360,11 @@ def build_epub(
             print(res.stderr, file=sys.stderr)
             return False
 
+        license_name = (EXPORT_FONTS[font_id] if font_id else DEFAULT_EXPORT_FONT)[2]
+        license_path = PUBLIC_FONTS / license_name
+        if license_path.is_file():
+            with ZipFile(output_file, "a", compression=ZIP_DEFLATED) as epub:
+                epub.write(license_path, f"META-INF/{license_name}")
         return True
     finally:
         if meta_yaml_path and os.path.exists(meta_yaml_path):
@@ -338,7 +382,8 @@ def build_pdf(
     temp_dir: str,
     cover_logo_path: Optional[str] = None,
     contributors: str = "",
-    verbose: bool = False
+    verbose: bool = False,
+    font_id: Optional[str] = None,
 ) -> bool:
     """Generates a PDF file using Pandoc with Tectonic engine and contributors on first page."""
     norm_fonts_dir = os.path.abspath(fonts_dir) + "/"
@@ -351,25 +396,47 @@ def build_pdf(
         for f in ["NotoSerifTamil-Regular.ttf", "NotoSansTamil-Regular.ttf"]
     )
 
-    if has_bundled_fonts:
-        font_config = f"""\\setmainfont[
-  Path = {norm_fonts_dir},
+    tamil_transition_tex = r"""\XeTeXinterchartokenstate=1
+\newXeTeXintercharclass\tamilcharclass
+\count255="0B80
+\loop\ifnum\count255<"0C00
+  \XeTeXcharclass\count255=\tamilcharclass
+  \advance\count255 by 1
+\repeat
+\XeTeXcharclass"200C=\tamilcharclass
+\XeTeXcharclass"200D=\tamilcharclass
+\XeTeXinterchartoks 0 \tamilcharclass = {\tamilfont}
+\XeTeXinterchartoks 4095 \tamilcharclass = {\tamilfont}
+\XeTeXinterchartoks \tamilcharclass 0 = {\fontfamily{\rmdefault}\selectfont}
+\XeTeXinterchartoks \tamilcharclass 4095 = {\fontfamily{\rmdefault}\selectfont}
+"""
+
+    if font_id:
+        regular, bold, _ = EXPORT_FONTS[font_id]
+        options = [f"Path = {{{norm_fonts_dir}}}", "Script = Tamil", "Language = Tamil"]
+        if bold:
+            options.append(f"BoldFont = {bold}")
+        else:
+            options.append("AutoFakeBold = 1.5")
+        if font_id == "tst-tamil":
+            options.append("RawFeature = {+hlig}")
+        font_options = ", ".join(options)
+        font_config = (
+            f"\\newfontfamily\\tamilfont[{font_options}]{{{regular}}}\n"
+            + tamil_transition_tex
+        )
+    elif has_bundled_fonts:
+        font_config = f"""\\newfontfamily\\tamilfont[
+  Path = {{{norm_fonts_dir}}},
   BoldFont = NotoSerifTamil-Bold.ttf,
   Script = Tamil,
   Language = Tamil
 ]{{NotoSerifTamil-Regular.ttf}}
-\\setsansfont[
-  Path = {norm_fonts_dir},
-  BoldFont = NotoSansTamil-Bold.ttf,
-  Script = Tamil,
-  Language = Tamil
-]{{NotoSansTamil-Regular.ttf}}
-"""
+{tamil_transition_tex}"""
     else:
         # System font fallback
-        font_config = """\\setmainfont[Script = Tamil, Language = Tamil]{Tamil Sangam MN}
-\\setsansfont[Script = Tamil, Language = Tamil]{Tamil MN}
-"""
+        font_config = f"""\\newfontfamily\\tamilfont[Script = Tamil, Language = Tamil]{{Tamil Sangam MN}}
+{tamil_transition_tex}"""
 
     header_tex = f"""\\usepackage{{fontspec}}
 {font_config}
@@ -469,7 +536,8 @@ def process_book(
     toc_depth_override: Optional[int],
     fonts_dir: str,
     epub_css: str,
-    verbose: bool = False
+    verbose: bool = False,
+    font_id: Optional[str] = None,
 ) -> Dict[str, Optional[str]]:
     """Processes a single book markdown file and produces EPUB and/or PDF."""
     if not os.path.isfile(book_path):
@@ -479,6 +547,8 @@ def process_book(
     with open(book_path, "r", encoding="utf-8", errors="ignore") as fp:
         raw_content = fp.read()
 
+    # Legacy transcriptions can contain invisible controls that XeTeX and XML reject.
+    clean_content = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", raw_content)
     meta, body = parse_frontmatter(raw_content)
     title = meta.get("title", os.path.splitext(os.path.basename(book_path))[0])
     author = meta.get("author", "Unknown")
@@ -499,17 +569,23 @@ def process_book(
             contrib_preview = contrib_preview[:57] + "..."
         print(f"Contributors: {contrib_preview}")
     print(f"Output:       {output_dir}/")
+    if font_id:
+        print(f"Font:         {font_id}")
     print(f"========================================================")
 
     os.makedirs(output_dir, exist_ok=True)
-    epub_out = os.path.join(output_dir, f"{base_name}.epub")
-    pdf_out = os.path.join(output_dir, f"{base_name}.pdf")
+    variant_name = f"{base_name}-{font_id}" if font_id else base_name
 
     results = {"epub": None, "pdf": None}
 
     with tempfile.TemporaryDirectory() as temp_dir:
-        repo_root = os.path.dirname(SCRIPT_DIR)
-        logo_path = os.path.join(repo_root, "public", "arivupezhai-logo.png")
+        logo_path = COVER_LOGO
+        input_file = book_path
+        if clean_content != raw_content:
+            input_file = os.path.join(temp_dir, os.path.basename(book_path))
+            Path(input_file).write_text(clean_content, encoding="utf-8")
+        epub_out = os.path.join(temp_dir, f"{variant_name}.epub")
+        pdf_out = os.path.join(temp_dir, f"{variant_name}.pdf")
         cover_image = os.path.join(temp_dir, f"{base_name}-cover.svg")
         has_cover = generate_cover_image(
             title=title,
@@ -517,43 +593,50 @@ def process_book(
             logo_path=logo_path,
             fonts_dir=fonts_dir,
             output_file=cover_image,
+            font_id=font_id,
         )
 
         # Generate EPUB
         if target_format in ("all", "epub"):
             print("→ Generating EPUB...")
             success = build_epub(
-                input_file=book_path,
+                input_file=input_file,
                 output_file=epub_out,
                 toc_depth=toc_depth,
                 fonts_dir=fonts_dir,
                 epub_css=epub_css,
                 cover_image=cover_image if has_cover else None,
                 contributors=contributors,
-                verbose=verbose
+                verbose=verbose,
+                font_id=font_id,
             )
             if success and os.path.exists(epub_out):
                 size = format_size(os.path.getsize(epub_out))
                 print(f"  ✓ EPUB created: {epub_out} ({size})")
-                results["epub"] = epub_out
+                destination = os.path.join(output_dir, os.path.basename(epub_out))
+                shutil.move(epub_out, destination)
+                results["epub"] = destination
 
         # Generate PDF
         if target_format in ("all", "pdf"):
             print("→ Generating PDF (Tectonic)...")
             success = build_pdf(
-                input_file=book_path,
+                input_file=input_file,
                 output_file=pdf_out,
                 toc_depth=toc_depth,
                 fonts_dir=fonts_dir,
                 temp_dir=temp_dir,
                 cover_logo_path=logo_path if has_cover else None,
                 contributors=contributors,
-                verbose=verbose
+                verbose=verbose,
+                font_id=font_id,
             )
             if success and os.path.exists(pdf_out):
                 size = format_size(os.path.getsize(pdf_out))
                 print(f"  ✓ PDF created:  {pdf_out} ({size})")
-                results["pdf"] = pdf_out
+                destination = os.path.join(output_dir, os.path.basename(pdf_out))
+                shutil.move(pdf_out, destination)
+                results["pdf"] = destination
 
     return results
 
@@ -597,7 +680,7 @@ def main() -> None:
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Process all books found in src/content/books/*.md"
+        help="Process all Markdown and text books found in src/content/books/"
     )
     parser.add_argument(
         "-v", "--verbose",
@@ -605,16 +688,23 @@ def main() -> None:
         help="Enable verbose output from Pandoc and Tectonic"
     )
 
+    parser.add_argument("--font", choices=["all", *EXPORT_FONTS],
+                        help="Generate a font-specific edition, or all editions")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="Number of book editions to generate concurrently (default: 1)")
+
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
 
     check_dependencies()
     ensure_tamil_fonts(args.fonts_dir)
 
     target_files = []
     if args.all:
-        target_files = sorted(glob.glob("src/content/books/*.md"))
+        target_files = sorted([*glob.glob("src/content/books/*.md"), *glob.glob("src/content/books/*.txt")])
         if not target_files:
-            print("No books found in src/content/books/*.md", file=sys.stderr)
+            print("No books found in src/content/books/", file=sys.stderr)
             sys.exit(1)
     elif args.files:
         for pattern in args.files:
@@ -631,28 +721,37 @@ def main() -> None:
     if args.toc_depth in ("2", "3"):
         toc_depth_val = int(args.toc_depth)
 
-    generated_count = 0
-    total_files = len(target_files)
+    fonts = list(EXPORT_FONTS) if args.font == "all" else [args.font]
+    jobs = [(file_path, font_id) for file_path in target_files for font_id in fonts]
+    formats = ("epub", "pdf") if args.format == "all" else (args.format,)
 
-    print(f"Starting format generation for {total_files} book(s)...")
+    for font_id in filter(None, fonts):
+        regular, bold, _ = EXPORT_FONTS[font_id]
+        for name in filter(None, (regular, bold)):
+            if not os.path.isfile(os.path.join(args.fonts_dir, name)):
+                parser.error(f"Missing font file: {name}")
 
-    for idx, file_path in enumerate(target_files, 1):
-        print(f"\n[{idx}/{total_files}] Processing {file_path}")
-        res = process_book(
+    def generate(item):
+        file_path, font_id = item
+        result = process_book(
             book_path=file_path,
             output_dir=args.output_dir,
             target_format=args.format,
             toc_depth_override=toc_depth_val,
             fonts_dir=args.fonts_dir,
             epub_css=args.css,
-            verbose=args.verbose
+            verbose=args.verbose,
+            font_id=font_id,
         )
-        if res["epub"] or res["pdf"]:
-            generated_count += 1
+        return all(result[fmt] for fmt in formats)
 
-    print("\n========================================================")
-    print(f"Finished: Successfully generated formats for {generated_count}/{total_files} book(s).")
+    print(f"Starting format generation for {len(jobs)} book edition(s)...")
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        generated_count = sum(pool.map(generate, jobs))
+    print(f"Finished: Successfully generated formats for {generated_count}/{len(jobs)} book editions.")
     print(f"Output files stored in: {os.path.abspath(args.output_dir)}")
+    if generated_count != len(jobs):
+        sys.exit(1)
     print("========================================================")
 
 

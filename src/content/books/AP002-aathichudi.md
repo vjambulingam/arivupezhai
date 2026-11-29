@@ -2,7 +2,7 @@
 id: AP002
 slug: aathichudi
 language: ta
-title: ஆத்திசூடி
+title: ஆத்திச்சூடி
 title_en: Aathichudi
 author: ஒளவையார்
 author_en: Avvaiyar
@@ -13,7 +13,7 @@ featured_quote: அறம் செய விரும்பு.
 contributors: "Etext Preparation: Dr. K. Kalyanasundaram, Lausanne, Switzerland; ஆறுமுக நாவலர் உரை: Project Madurai - https://www.projectmadurai.org"
 pdf: /downloads/aathichudi.pdf
 epub: /downloads/aathichudi.epub
-aliases: [ஆத்திச்சூடி, ஔவையார், Athichudi, AticuTi]
+aliases: [ஆத்திசூடி, ஔவையார், Athichudi, AticuTi]
 ---
 
 ## கடவுள் வாழ்த்து {#invocation}
@@ -23,14 +23,13 @@ aliases: [ஆத்திச்சூடி, ஔவையார், Athichudi, A
 
 
 - **பதவுரை:** ஆத்தி - ஆத்தியென்னும், பூவாலாகிய மாலையை, சூடி - தரிப்பவராகிய சிவபெருமான், அமர்ந்த - விரும்பிய, தேவனை - விநாயகக் கடவுளை, யாம் - நாம், ஏத்தி ஏத்தி - பல முறை துதித்து, தொழுவோம் – வணங்குவோம்.
-- **கருத்துரை:** சிவபெருமான் விரும்பிய விநாயகக் கடவுளை நாம் பல முறை துதித்து வணங்குவோம். ஏ - அசை
-## உயிர் வருக்கம் {#uyir-varukkam}
+- **கருத்துரை:** சிவபெருமான் விரும்பிய விநாயகக் கடவுளை நாம் பல முறை துதித்து வணங்குவோம்.
 
+## உயிர் வருக்கம் {#uyir-varukkam}
 
 ### 1 {#verse-1}
 
 அறம் செய விரும்பு.
-
 
 - **பதவுரை:** அறம் – தருமத்தை, செய - செய்வதற்கு, விரும்பு - ஆசைப்படு.
 - **கருத்துரை:** நீ தருமத்தைச் செய்வதற்கு ஆசைப்படுவாய்.
